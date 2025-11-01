@@ -46,6 +46,7 @@ class StoryVideo extends StatefulWidget {
   final Widget? loadingWidget;
   final Widget? errorWidget;
   final double? volume;
+  final Stream<double>? volumeStream;
 
 
   StoryVideo(this.videoLoader, {
@@ -54,6 +55,7 @@ class StoryVideo extends StatefulWidget {
     this.loadingWidget,
     this.errorWidget,
     this.volume,
+    this.volumeStream,
   }) : super(key: key ?? UniqueKey());
 
   static StoryVideo url(String url, {
@@ -63,6 +65,7 @@ class StoryVideo extends StatefulWidget {
     Widget? loadingWidget,
     Widget? errorWidget,
     double? volume,
+    Stream<double>? volumeStream,
   }) {
     return StoryVideo(
       VideoLoader(url, requestHeaders: requestHeaders),
@@ -71,6 +74,7 @@ class StoryVideo extends StatefulWidget {
       loadingWidget: loadingWidget,
       errorWidget: errorWidget,
       volume: volume,
+      volumeStream: volumeStream,
     );
   }
 
@@ -84,6 +88,7 @@ class StoryVideoState extends State<StoryVideo> {
   Future<void>? playerLoader;
 
   StreamSubscription? _streamSubscription;
+  StreamSubscription? _volumeStreamSubscription;
 
   VideoPlayerController? playerController;
 
@@ -111,6 +116,16 @@ class StoryVideoState extends State<StoryVideo> {
             } else {
               playerController!.setVolume(widget.volume ?? 0.7);
               playerController!.play();
+            }
+          });
+        }
+        
+        // Listen to volume changes
+        if (widget.volumeStream != null) {
+          _volumeStreamSubscription = widget.volumeStream!.listen((newVolume) {
+            if (playerController != null && playerController!.value.isInitialized) {
+              playerController!.setVolume(newVolume);
+              print('🔊 Video volume updated to: $newVolume');
             }
           });
         }
@@ -165,6 +180,7 @@ class StoryVideoState extends State<StoryVideo> {
   void dispose() {
     playerController?.dispose();
     _streamSubscription?.cancel();
+    _volumeStreamSubscription?.cancel();
     super.dispose();
   }
 }

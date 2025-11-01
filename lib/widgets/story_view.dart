@@ -230,6 +230,7 @@ class StoryItem {
     Widget? loadingWidget,
     Widget? errorWidget,
     double? volume,
+    Stream<double>? volumeStream,
   }) {
     return StoryItem(
         Container(
@@ -244,6 +245,7 @@ class StoryItem {
                 loadingWidget: loadingWidget,
                 errorWidget: errorWidget,
                 volume: volume,
+                volumeStream: volumeStream,
               ),
               SafeArea(
                 child: Align(
